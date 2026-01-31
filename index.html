@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Pro Responsiva</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --calc-bg: #1e293b;
+            --display-bg: #334155;
+            --text-color: #f8fafc;
+            --accent: #3b82f6;
+            --btn-special: #475569;
+            --btn-op: #f59e0b;
+            --btn-download: #ef4444; /* Cor vermelha para o link */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator {
+            background-color: var(--calc-bg);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .display {
+            background-color: var(--display-bg);
+            color: var(--text-color);
+            text-align: right;
+            padding: 20px;
+            font-size: 2.5rem;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .previous-op {
+            font-size: 1rem;
+            opacity: 0.6;
+            margin-bottom: 5px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 16px;
+            padding: 18px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+            background-color: var(--btn-special);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            filter: brightness(1.2);
+        }
+
+        .operator { background-color: var(--btn-op); }
+        .clear { background-color: #64748b; grid-column: span 2; }
+        .equal { background-color: var(--accent); grid-column: span 2; }
+
+        /* Botão Vermelho de Link */
+        .download-btn {
+            grid-column: span 4;
+            background-color: var(--btn-download);
+            margin-top: 15px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            padding: 15px;
+            border-radius: 16px;
+            font-weight: bold;
+        }
+
+        @media (max-height: 750px) {
+            button { padding: 14px; }
+            .display { font-size: 2rem; min-height: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="display">
+        <div class="previous-op" id="history"></div>
+        <div id="result">0</div>
+    </div>
+    
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="insert('/')">/</button>
+        
+        <button onclick="insert('7')">7</button>
+        <button onclick="insert('8')">8</button>
+        <button onclick="insert('9')">9</button>
+        <button class="operator" onclick="insert('*')">×</button>
+        
+        <button onclick="insert('4')">4</button>
+        <button onclick="insert('5')">5</button>
+        <button onclick="insert('6')">6</button>
+        <button class="operator" onclick="insert('-')">-</button>
+        
+        <button onclick="insert('1')">1</button>
+        <button onclick="insert('2')">2</button>
+        <button onclick="insert('3')">3</button>
+        <button class="operator" onclick="insert('+')">+</button>
+        
+        <button onclick="insert('0')">0</button>
+        <button onclick="insert('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <a href="Https://play.google.com/store/apps/details?id=com.zzkko" target="_blank" class="download-btn">
+            BAIXAR APP NA PLAY STORE
+        </a>
+    </div>
+</div>
+
+<script>
+    const resultDisplay = document.getElementById('result');
+    const historyDisplay = document.getElementById('history');
+    let currentInput = "";
+
+    function insert(num) {
+        if (resultDisplay.innerText === "0" && num !== ".") {
+            currentInput = num;
+        } else {
+            currentInput += num;
+        }
+        updateDisplay();
+    }
+
+    function clearDisplay() {
+        currentInput = "";
+        historyDisplay.innerText = "";
+        resultDisplay.innerText = "0";
+    }
+
+    function deleteLast() {
+        currentInput = currentInput.slice(0, -1);
+        if (currentInput === "") {
+            resultDisplay.innerText = "0";
+        } else {
+            updateDisplay();
+        }
+    }
+
+    function updateDisplay() {
+        resultDisplay.innerText = currentInput || "0";
+    }
+
+    function calculate() {
+        try {
+            if (currentInput !== "") {
+                // Filtro básico para evitar execução de código malicioso
+                const result = eval(currentInput.replace(/[^-+/*0-9.]/g, ''));
+                historyDisplay.innerText = currentInput + " =";
+                currentInput = result.toString();
+                updateDisplay();
+            }
+        } catch (e) {
+            resultDisplay.innerText = "Erro";
+            currentInput = "";
+        }
+    }
+</script>
+
+</body>
+</html>
